@@ -22,59 +22,40 @@
  * @license GPL-3.0-or-later
  */
 
-// Import necessary modules from Node.js and Express
 import fs from 'node:fs';
 import path from 'node:path';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express, { type Express } from 'express';
 import favicon from 'serve-favicon';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { createRootRouter } from './routes/index.js';
 
-export function createApp() {
+/**
+ * Creates and configures the Express application instance.
+ *
+ * @returns Configured Express application ready to be bound to an HTTP server.
+ */
+export function createApp(): Express {
     const app = express();
 
-    // Disable the 'X-Powered-By' header for security reasons
+    // Disable the 'X-Powered-By' header to reduce fingerprinting
     app.disable('x-powered-by');
 
-    // Serve the favicon if it exists in the assets directory
+    // Serve favicon early if present so browser requests do not hit 404 or error handlers
     const faviconPath = path.resolve(process.cwd(), 'assets/favicon.ico');
     if (fs.existsSync(faviconPath)) {
         app.use(favicon(faviconPath));
     }
 
-    // Middleware to parse incoming JSON and URL-encoded payloads
+    // Parse incoming JSON and URL-encoded request bodies before routing
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
 
-    // Root endpoint for some general information about the service
-    app.all('/', (_req: Request, res: Response) => {
-        res.status(200).json({
-            message: 'Hello World',
-            service: 'yaxgate'
-        });
-    });
+    // Mount application and versioned API routes before fallback handlers
+    app.use(createRootRouter());
 
-    // Health check endpoint to verify that the server is running
-    app.all('/health', (_req: Request, res: Response) => {
-        res.status(200).json({
-            status: 'ok',
-            uptimeSeconds: Math.floor(process.uptime()),
-            timestamp: new Date().toISOString()
-        });
-    });
-
-    // Catch-all route for undefined endpoints
-    app.use((_req: Request, res: Response) => {
-        res.status(404).json({
-            error: 'Not Found'
-        });
-    });
-
-    // Any unhandled errors will be caught by this middleware and return a 500 response
-    app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-        console.error('Unhandled error:', err);
-        res.status(500).json({
-            error: 'Internal Server Error'
-        });
-    });
+    // Catch-all 404 handler and centralized error handler at the end of the pipeline
+    app.use(notFoundHandler);
+    app.use(errorHandler);
 
     return app;
 }

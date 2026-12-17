@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:3000
+
+### Hello World Check
+GET {{baseUrl}}/
+
+### Health Check
+GET {{baseUrl}}/health
+
+### Favicon Check (if assets/favicon.ico exists)
+GET {{baseUrl}}/favicon.ico
+
+### 404 Check
+GET {{baseUrl}}/does-not-exist

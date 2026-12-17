@@ -1,40 +1,72 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+/**
+ * Static OpenAPI and Scalar documentation builder for GitHub Pages and local previews.
+ *
+ * Copyright (C) 2026 yaxarax
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * @since 1.0.0
+ * @version 1.0.0
+ * @author yaxarax
+ * @license GPL-3.0-or-later
+ */
+
+import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import swaggerJsdoc from 'swagger-jsdoc';
+import { createOpenApiSpec } from '../src/config/openapi.js';
 
+// Output directory for generated static documentation artifacts
 const outDir = resolve('docs-dist');
-mkdirSync(outDir, { recursive: true });
 
-const spec = swaggerJsdoc({
-    failOnErrors: true,
-    definition: {
-        openapi: '3.1.0',
-        info: {
-            title: process.env.SERVICE_NAME || 'yaxgate',
-            version: '1.0.0',
-            description: 'Modular TypeScript REST API'
-        }
-    },
-    apis: ['./src/routes/**/*.ts']
-});
+/**
+ * Generates static OpenAPI JSON and Scalar HTML files inside `docs-dist/`.
+ */
+async function buildDocs(): Promise<void> {
+    // Ensure target directory exists before writing artifacts
+    await mkdir(outDir, { recursive: true });
 
-writeFileSync(resolve(outDir, 'openapi.json'), JSON.stringify(spec, null, 2));
+    // Build OpenAPI spec using optional static base URL override
+    const spec = createOpenApiSpec({
+        serverUrl: process.env.DOCS_SERVER_URL ?? ''
+    });
 
-const html = `<!doctype html>
+    // Write formatted OpenAPI specification for static hosting
+    await writeFile(resolve(outDir, 'openapi.json'), `${JSON.stringify(spec, null, 2)}\n`, 'utf8');
+
+    // Resolve service title for the HTML document title
+    const serviceTitle = String((spec.info as { title?: string } | undefined)?.title ?? 'API Docs');
+
+    // Render standalone Scalar API Reference HTML pointing to local openapi.json
+    const html = `<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>yaxgate API Docs</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${serviceTitle}</title>
   </head>
   <body>
-    <script
-      id="api-reference"
-      data-url="./openapi.json"
-      src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"
-    ></script>
+    <script id="api-reference" data-url="./openapi.json"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
   </body>
 </html>
 `;
 
-writeFileSync(resolve(outDir, 'index.html'), html);
+    await writeFile(resolve(outDir, 'index.html'), html, 'utf8');
+}
+
+// Execute build and exit non-zero on failure so CI catches build errors
+buildDocs().catch((err: unknown) => {
+    console.error(err);
+    process.exitCode = 1;
+});

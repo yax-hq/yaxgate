@@ -6,6 +6,8 @@ Dockerized TypeScript REST API starter — built step by step as a modular found
 
 **v1.0.0 (Foundation)** — Minimal, strictly typed Express + TypeScript API server with environment configuration, health checks, favicon serving, and local `.http` test requests.
 
+---
+
 ## Tech Stack
 
 - **Runtime:** Node.js (ES Modules)
@@ -14,51 +16,30 @@ Dockerized TypeScript REST API starter — built step by step as a modular found
 - **Config:** `dotenv`
 - **Tooling:** `tsx`, Prettier, VS Code REST Client (`.http`)
 
-## Getting Started
+## Wiki & Documentation
 
-### 1. Install Dependencies
+Project architecture, local setup details, and git/branch workflow are documented in the [yaxgate Wiki](https://github.com/yaxarax/yaxgate/wiki).
+
+Interactive API documentation will follow later via`/docs`.
+
+---
+
+## Quick STart
+
+#### Install Dependencies and configure enviroment
 
 ```bash
 npm install
-
-```
-
-### 2. Configure Environment
-
-Copy `.env.example` to `.env` and adjust values as needed:
-
-```bash
 cp .env.example .env
-
+npm run dev
 ```
+
+#### `.env`
 
 ```env
 NODE_ENV=development
 PORT=3000
 SERVICE_NAME=yaxgate
-
-```
-
-### 3. Run Locally
-
-```bash
-# Development (watch mode)
-npm run dev
-
-# Typecheck & build
-npm run typecheck
-npm run build
-
-# Production start
-npm start
-
-```
-
-### 4. Format Code
-
-```bash
-npm run format
-npm run format:check
 
 ```
 
@@ -75,8 +56,6 @@ npm run format:check
 You can test all endpoints directly from VS Code using `examples/http/hello.http`.
 
 ---
-
-## License
 
 ## License
 

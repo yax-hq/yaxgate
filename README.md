@@ -57,6 +57,31 @@ You can test all endpoints directly from VS Code using `examples/http/hello.http
 
 ---
 
+## Docker
+
+Build and run `yaxgate` locally with Docker or Docker Compose:
+
+```bash
+# Build and start in detached mode
+docker compose up -d --build
+
+# Stop and remove containers
+docker compose down
+
+```
+
+Or build and run the image directly:
+
+```bash
+docker build -t yaxgate:local .
+docker run --rm -p 3000:3000 --env-file .env.example yaxgate:local
+
+```
+
+Configuration is controlled via environment variables (`NODE_ENV`, `PORT`, `SERVICE_NAME`) and includes a `/health` container healthcheck.
+
+---
+
 ## License
 
 [GPL-3.0](./LICENSE) — © [yaxarax](https://github.com/yaxarax)

@@ -52,9 +52,12 @@ export function createSystemRouter(): Router {
      *             schema:
      *               type: object
      *               properties:
+     *                 code:
+     *                   type: number
+     *                   example: 200
      *                 message:
      *                   type: string
-     *                   example: hello from yaxgate
+     *                   example: Hello from localhost
      *                 service:
      *                   type: string
      *                   example: yaxgate
@@ -69,14 +72,14 @@ export function createSystemRouter(): Router {
         });
     });
 
-    // Liveness endpoint returning runtime status, uptime, and current timestamp
+    // Liveness endpoint returning runtime status, uptimeSeconds, and current timestamp
 
     /**
      * @openapi
      * /health:
      *   get:
      *     summary: Service liveness check
-     *     description: Returns basic health status, process uptime, timestamp, and status code.
+     *     description: Returns basic health status, process uptime in seconds, timestamp, and status code.
      *     tags:
      *       - System
      *     responses:
@@ -87,18 +90,18 @@ export function createSystemRouter(): Router {
      *             schema:
      *               type: object
      *               properties:
-     *                 status:
-     *                   type: string
-     *                   example: ok
-     *                 uptime:
-     *                   type: number
-     *                   example: 42.18
-     *                 timestamp:
-     *                   type: string
-     *                   format: date-time
      *                 code:
      *                   type: number
      *                   example: 200
+     *                 status:
+     *                   type: string
+     *                   example: ok
+     *                 uptimeSeconds:
+     *                   type: number
+     *                   example: 42
+     *                 timestamp:
+     *                   type: string
+     *                   format: date-time
      */
     router.all('/health', (_req: Request, res: Response) => {
         res.status(HttpStatus.OK).json({

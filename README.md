@@ -18,9 +18,7 @@ Dockerized TypeScript REST API starter — built step by step as a modular found
 
 ## Wiki & Documentation
 
-Project architecture, local setup details, and git/branch workflow are documented in the [yaxgate Wiki](https://github.com/yaxarax/yaxgate/wiki).
-
-Interactive API documentation will follow later via`/docs`.
+Project architecture, local setup details, and git/branch workflow are documented in the [yaxgate Wiki](https://github.com/yaxarax/yaxgate/wiki). Interactive API documentation is available at `/docs`.
 
 ---
 
@@ -47,11 +45,13 @@ SERVICE_NAME=yaxgate
 
 ## API Endpoints
 
-| Method | Path           | Description                                                  |
-| ------ | -------------- | ------------------------------------------------------------ |
-| `GET`  | `/`            | Domain-aware greeting (`hello from <domain>`) & service info |
-| `GET`  | `/health`      | Basic liveness check (status, uptime, timestamp) + `code`    |
-| `GET`  | `/favicon.ico` | Serves `assets/favicon.ico` if present                       |
+| Method | Path                 | Description                                                  |
+| ------ | -------------------- | ------------------------------------------------------------ |
+| `GET`  | `/`                  | Domain-aware greeting (`hello from <domain>`) & service info |
+| `GET`  | `/docs`              | Interactive OpenAPI documentation (Scalar UI)                |
+| `GET`  | `/docs/openapi.json` | Dynamically generated OpenAPI 3.1 specification              |
+| `GET`  | `/health`            | Basic liveness check (status, uptime, timestamp) + `code`    |
+| `GET`  | `/favicon.ico`       | Serves `assets/favicon.ico` if present                       |
 
 You can test all endpoints directly from VS Code using `examples/http/hello.http`.
 

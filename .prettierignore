@@ -1,20 +1,44 @@
-# Ignore artifacts and dependencies
-node_modules
-dist
-build
-
 # Ignore generated files
 *.min.js
 *.min.css
 package-lock.json
 
-# Ignore coverage reports
-coverage
+# Dependencies
+node_modules/
+.pnp/
+.pnp.*
 
-# Ignore logs and temporary files
-logs
+# Build & generated artifacts
+dist/
+build/
+docs-dist/
+coverage/
+*.tsbuildinfo
+
+# Logs & runtime files
+logs/
 *.log
-*.tmp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+pids/
+*.pid
+*.seed
+*.pid.lock
 
-# Ignore environment-specific files
+# Environment & local secrets
 .env
+.env.*
+!.env.example
+!.env.sample
+
+# Editors & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

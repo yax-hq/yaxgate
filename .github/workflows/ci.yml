@@ -1,0 +1,76 @@
+name: CI Build Test Syntax Healthcheck
+
+on:
+  push:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+jobs:
+  verify:
+    name: Format, Typecheck, Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Run tests
+        run: npm test --if-present
+
+  docker:
+    name: Docker Build & Healthcheck
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: yaxgate:ci
+
+      - name: Verify container health
+        run: |
+          set -e
+          docker run -d --name yaxgate-ci -p 3000:3000 -e NODE_ENV=production -e PORT=3000 -e SERVICE_NAME=yaxgate yaxgate:ci
+          trap 'docker rm -f yaxgate-ci >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 20); do
+            if node -e "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"; then
+              echo "Healthcheck passed"
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "Container failed healthcheck"
+          docker logs yaxgate-ci || true
+          exit 1

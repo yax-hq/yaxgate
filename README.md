@@ -66,11 +66,11 @@ npm run format:check
 
 ## API Endpoints
 
-| Method | Path           | Description                                      |
-| ------ | -------------- | ------------------------------------------------ |
-| `GET`  | `/`            | Hello World / service metadata                   |
-| `GET`  | `/health`      | Basic liveness check (status, uptime, timestamp) |
-| `GET`  | `/favicon.ico` | Serves `assets/favicon.ico` if present           |
+| Method | Path           | Description                                                  |
+| ------ | -------------- | ------------------------------------------------------------ |
+| `GET`  | `/`            | Domain-aware greeting (`hello from <domain>`) & service info |
+| `GET`  | `/health`      | Basic liveness check (status, uptime, timestamp) + `code`    |
+| `GET`  | `/favicon.ico` | Serves `assets/favicon.ico` if present                       |
 
 You can test all endpoints directly from VS Code using `examples/http/hello.http`.
 
@@ -78,4 +78,6 @@ You can test all endpoints directly from VS Code using `examples/http/hello.http
 
 ## License
 
-[GPL-3.0](https://www.google.com/search?q=LICENSE) — © [yaxarax](https://github.com/yaxarax)
+## License
+
+[GPL-3.0](./LICENSE) — © [yaxarax](https://github.com/yaxarax)

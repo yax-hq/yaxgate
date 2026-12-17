@@ -28,6 +28,7 @@ import express, { type Express } from 'express';
 import favicon from 'serve-favicon';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { createRootRouter } from './routes/index.js';
+import { createDocsRouter } from './routes/docs.route.js';
 
 /**
  * Creates and configures the Express application instance.
@@ -52,6 +53,9 @@ export function createApp(): Express {
 
     // Mount application and versioned API routes before fallback handlers
     app.use(createRootRouter());
+
+    // Mount docs route at /docs
+    app.use('/docs', createDocsRouter());
 
     // Catch-all 404 handler and centralized error handler at the end of the pipeline
     app.use(notFoundHandler);

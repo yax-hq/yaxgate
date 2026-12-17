@@ -35,6 +35,30 @@ export function createSystemRouter(): Router {
     const router = Router();
 
     // Service root endpoint for basic metadata and smoke verification
+
+    /**
+     * @openapi
+     * /:
+     *   get:
+     *     summary: Service greeting and info
+     *     description: Returns a domain-aware greeting and basic service metadata.
+     *     tags:
+     *       - System
+     *     responses:
+     *       200:
+     *         description: Greeting response
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: object
+     *               properties:
+     *                 message:
+     *                   type: string
+     *                   example: hello from yaxgate
+     *                 service:
+     *                   type: string
+     *                   example: yaxgate
+     */
     router.all('/', (req: Request, res: Response) => {
         const domainName = resolveDomainName(req);
 
@@ -46,6 +70,36 @@ export function createSystemRouter(): Router {
     });
 
     // Liveness endpoint returning runtime status, uptime, and current timestamp
+
+    /**
+     * @openapi
+     * /health:
+     *   get:
+     *     summary: Service liveness check
+     *     description: Returns basic health status, process uptime, timestamp, and status code.
+     *     tags:
+     *       - System
+     *     responses:
+     *       200:
+     *         description: Service is healthy
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: object
+     *               properties:
+     *                 status:
+     *                   type: string
+     *                   example: ok
+     *                 uptime:
+     *                   type: number
+     *                   example: 42.18
+     *                 timestamp:
+     *                   type: string
+     *                   format: date-time
+     *                 code:
+     *                   type: number
+     *                   example: 200
+     */
     router.all('/health', (_req: Request, res: Response) => {
         res.status(HttpStatus.OK).json({
             code: HttpStatus.OK,

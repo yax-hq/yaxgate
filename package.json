@@ -27,17 +27,21 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "docs:build": "tsx scripts/build-docs.ts"
   },
   "dependencies": {
+    "@scalar/express-api-reference": "^0.10.50",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "serve-favicon": "^2.5.1"
+    "serve-favicon": "^2.5.1",
+    "swagger-jsdoc": "^6.3.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/serve-favicon": "^2.5.7",
+    "@types/swagger-jsdoc": "^6.0.4",
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
